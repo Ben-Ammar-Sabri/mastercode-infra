@@ -17,9 +17,15 @@ variable "admin_cidrs" {
 }
 
 variable "node_instance_types" {
-  description = "Types d'instance spot acceptés (8 Go de RAM), plusieurs pour trouver de la capacité."
+  description = "Types d'instance des nœuds (8 Go de RAM). Plan gratuit d'AWS : seuls les types « free-tier-eligible » sont acceptés (m7i-flex.large est le seul à 8 Go)."
   type        = list(string)
-  default     = ["t3.large", "t3a.large", "m5.large"]
+  default     = ["m7i-flex.large"]
+}
+
+variable "node_capacity_type" {
+  description = "SPOT (moins cher) ou ON_DEMAND (si pas de capacité spot)."
+  type        = string
+  default     = "SPOT"
 }
 
 variable "use_domain" {
