@@ -30,17 +30,18 @@ module "lbc_pod_identity" {
   }
 }
 
-# external-dns : crée et supprime les enregistrements Route 53 qui pointent
-# vers l'ALB, d'après les hôtes des Ingress. Écriture limitée à la zone du
-# domaine. Le contrôleur est déployé par Argo CD (eks-addons) dans
-# kube-system, avec ce ServiceAccount.
+# external-dns (mode domaine seulement) : crée et supprime les enregistrements
+# Route 53 qui pointent vers l'ALB, d'après les hôtes des Ingress. Écriture
+# limitée à la zone du domaine. Le contrôleur est déployé par Argo CD
+# (bootstrap/eks/external-dns.yaml) dans kube-system, avec ce ServiceAccount.
 module "external_dns_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
   version = "2.9.0"
+  count   = var.use_domain ? 1 : 0
 
   name                          = "${var.name}-external-dns"
   attach_external_dns_policy    = true
-  external_dns_hosted_zone_arns = [data.terraform_remote_state.dns.outputs.zone_arn]
+  external_dns_hosted_zone_arns = [data.terraform_remote_state.dns[0].outputs.zone_arn]
 
   associations = {
     controller = {

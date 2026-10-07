@@ -21,3 +21,9 @@ variable "node_instance_types" {
   type        = list(string)
   default     = ["t3.large", "t3a.large", "m5.large"]
 }
+
+variable "use_domain" {
+  description = "true = mode domaine (stack dns/ appliquée, external-dns). false = mode sans domaine : l'app est servie par l'adresse de l'ALB, en HTTP."
+  type        = bool
+  default     = false
+}
